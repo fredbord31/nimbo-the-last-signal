@@ -14,11 +14,16 @@ const state = {
   active: false, fuse: false, power: false, radio: false, frequency: 0,
   finished: false, yaw: 0, pitch: 0, dragging: false, lastX: 0, lastY: 0,
   lookingAt: "", subtitleTimer: 0, doorOpen: 0, startTime: performance.now(),
-  language: "es", voice: true, subtitles: true, cutsceneTimer: null, finishTime: 0
+  language: "es", voice: true, subtitles: true, cutsceneTimer: null, finishTime: 0,
+  deviceMode: "pc", landscape: true, joystickX: 0, joystickY: 0, pulseUntil: 0
 };
 const translations = {
   es: {
-    locale:"es-ES", language:"IDIOMA", transmission:"TRANSMISIÓN RECIBIDA · 02:17 AM",
+    locale:"es-ES", language:"IDIOMA", deviceSettings:"MODO DE JUEGO", devicePc:"PC", deviceMobile:"MÓVIL",
+    landscape:"Jugar en horizontal", rotateTitle:"GIRA TU TELÉFONO",
+    rotateCopy:"Para una mejor experiencia, mantén el móvil en horizontal.",
+    continuePortrait:"CONTINUAR EN VERTICAL", notePc:"Teclado y ratón.", noteMobile:"Controles táctiles; horizontal recomendado.",
+    pulse:"PULSO", transmission:"TRANSMISIÓN RECIBIDA · 02:17 AM",
     titleCopy:"Algunas voces tardan años en encontrar el camino de vuelta.", start:"INICIAR TRANSMISIÓN",
     titleFooter:"UNA HISTORIA DE NIMBO WORKS", introEyebrow:"REGISTRO DE ENTRADA · ARCHIVO 01",
     introDate:"18 DE OCTUBRE · 02:17 AM", intro1:"La vieja fábrica llevaba nueve años sin electricidad.",
@@ -37,7 +42,11 @@ const translations = {
     hintDoorOff:"LA PUERTA ESTÁ SELLADA"
   },
   en: {
-    locale:"en-US", language:"LANGUAGE", transmission:"SIGNAL RECEIVED · 02:17 AM",
+    locale:"en-US", language:"LANGUAGE", deviceSettings:"PLAY MODE", devicePc:"PC", deviceMobile:"MOBILE",
+    landscape:"Play in landscape", rotateTitle:"ROTATE YOUR PHONE",
+    rotateCopy:"For the best experience, turn your phone sideways.",
+    continuePortrait:"CONTINUE IN PORTRAIT", notePc:"Keyboard and mouse.", noteMobile:"Touch controls; landscape recommended.",
+    pulse:"PULSE", transmission:"SIGNAL RECEIVED · 02:17 AM",
     titleCopy:"Some voices take years to find their way back.", start:"START TRANSMISSION",
     titleFooter:"A NIMBO WORKS STORY", introEyebrow:"ENTRY RECORD · ARCHIVE 01",
     introDate:"OCTOBER 18 · 02:17 AM", intro1:"The old factory had been without power for nine years.",
@@ -55,7 +64,11 @@ const translations = {
     hintRadioOff:"NO POWER", hintRadioOn:"[ E ] TUNE RADIO", hintDoorOn:"[ E ] OPEN DOOR", hintDoorOff:"THE DOOR IS SEALED"
   },
   it: {
-    locale:"it-IT", language:"LINGUA", transmission:"TRASMISSIONE RICEVUTA · 02:17",
+    locale:"it-IT", language:"LINGUA", deviceSettings:"MODALITÀ DI GIOCO", devicePc:"PC", deviceMobile:"CELLULARE",
+    landscape:"Gioca in orizzontale", rotateTitle:"RUOTA IL TELEFONO",
+    rotateCopy:"Per un'esperienza migliore, ruota il telefono.",
+    continuePortrait:"CONTINUA IN VERTICALE", notePc:"Tastiera e mouse.", noteMobile:"Comandi touch; orizzontale consigliato.",
+    pulse:"IMPULSO", transmission:"TRASMISSIONE RICEVUTA · 02:17",
     titleCopy:"Alcune voci impiegano anni per trovare la strada.", start:"AVVIA TRASMISSIONE",
     titleFooter:"UNA STORIA DI NIMBO WORKS", introEyebrow:"REGISTRO INGRESSO · ARCHIVIO 01",
     introDate:"18 OTTOBRE · 02:17", intro1:"La vecchia fabbrica era senza elettricità da nove anni.",
@@ -73,7 +86,11 @@ const translations = {
     hintRadioOff:"SENZA CORRENTE", hintRadioOn:"[ E ] SINTONIZZA RADIO", hintDoorOn:"[ E ] APRI PORTA", hintDoorOff:"PORTA SIGILLATA"
   },
   fr: {
-    locale:"fr-FR", language:"LANGUE", transmission:"SIGNAL REÇU · 02:17",
+    locale:"fr-FR", language:"LANGUE", deviceSettings:"MODE DE JEU", devicePc:"PC", deviceMobile:"MOBILE",
+    landscape:"Jouer en paysage", rotateTitle:"TOURNE TON TÉLÉPHONE",
+    rotateCopy:"Pour une meilleure expérience, tourne ton téléphone.",
+    continuePortrait:"CONTINUER EN PORTRAIT", notePc:"Clavier et souris.", noteMobile:"Commandes tactiles ; paysage conseillé.",
+    pulse:"IMPULSION", transmission:"SIGNAL REÇU · 02:17",
     titleCopy:"Certaines voix mettent des années à retrouver leur chemin.", start:"DÉMARRER LA TRANSMISSION",
     titleFooter:"UNE HISTOIRE NIMBO WORKS", introEyebrow:"REGISTRE D'ENTRÉE · ARCHIVE 01",
     introDate:"18 OCTOBRE · 02:17", intro1:"L'usine était privée d'électricité depuis neuf ans.",
@@ -91,7 +108,11 @@ const translations = {
     hintRadioOff:"SANS COURANT", hintRadioOn:"[ E ] SYNCHRONISER", hintDoorOn:"[ E ] OUVRIR LA PORTE", hintDoorOff:"PORTE SCELLÉE"
   },
   pt: {
-    locale:"pt-BR", language:"IDIOMA", transmission:"SINAL RECEBIDO · 02:17",
+    locale:"pt-BR", language:"IDIOMA", deviceSettings:"MODO DE JOGO", devicePc:"PC", deviceMobile:"CELULAR",
+    landscape:"Jogar na horizontal", rotateTitle:"GIRE O CELULAR",
+    rotateCopy:"Para uma experiência melhor, vire o celular de lado.",
+    continuePortrait:"CONTINUAR NA VERTICAL", notePc:"Teclado e mouse.", noteMobile:"Controles touch; horizontal recomendado.",
+    pulse:"PULSO", transmission:"SINAL RECEBIDO · 02:17",
     titleCopy:"Algumas vozes levam anos para encontrar o caminho de volta.", start:"INICIAR TRANSMISSÃO",
     titleFooter:"UMA HISTÓRIA DA NIMBO WORKS", introEyebrow:"REGISTRO DE ENTRADA · ARQUIVO 01",
     introDate:"18 DE OUTUBRO · 02:17", intro1:"A velha fábrica estava sem eletricidade havia nove anos.",
@@ -109,7 +130,11 @@ const translations = {
     hintRadioOff:"SEM ENERGIA", hintRadioOn:"[ E ] SINTONIZAR", hintDoorOn:"[ E ] ABRIR PORTA", hintDoorOff:"PORTA SELADA"
   },
   de: {
-    locale:"de-DE", language:"SPRACHE", transmission:"SIGNAL EMPFANGEN · 02:17",
+    locale:"de-DE", language:"SPRACHE", deviceSettings:"SPIELMODUS", devicePc:"PC", deviceMobile:"HANDY",
+    landscape:"Im Querformat spielen", rotateTitle:"DREHE DEIN HANDY",
+    rotateCopy:"Für das beste Erlebnis drehe dein Handy ins Querformat.",
+    continuePortrait:"IM HOCHFORMAT FORTFAHREN", notePc:"Tastatur und Maus.", noteMobile:"Touch-Steuerung; Querformat empfohlen.",
+    pulse:"IMPULS", transmission:"SIGNAL EMPFANGEN · 02:17",
     titleCopy:"Manche Stimmen brauchen Jahre, um den Weg zurückzufinden.", start:"ÜBERTRAGUNG STARTEN",
     titleFooter:"EINE NIMBO-WORKS-GESCHICHTE", introEyebrow:"ZUGANGSPROTOKOLL · ARCHIV 01",
     introDate:"18. OKTOBER · 02:17", intro1:"Die alte Fabrik war seit neun Jahren ohne Strom.",
@@ -127,7 +152,11 @@ const translations = {
     hintRadioOff:"KEIN STROM", hintRadioOn:"[ E ] RADIO EINSTELLEN", hintDoorOn:"[ E ] TÜRE ÖFFNEN", hintDoorOff:"TÜR IST VERSIEGELT"
   },
   ja: {
-    locale:"ja-JP", language:"言語", transmission:"信号受信 · 午前2:17",
+    locale:"ja-JP", language:"言語", deviceSettings:"プレイモード", devicePc:"PC", deviceMobile:"モバイル",
+    landscape:"横向きでプレイ", rotateTitle:"スマートフォンを回転",
+    rotateCopy:"快適に遊ぶには、端末を横向きにしてください。",
+    continuePortrait:"縦向きで続ける", notePc:"キーボードとマウス。", noteMobile:"タッチ操作。横向き推奨。",
+    pulse:"パルス", transmission:"信号受信 · 午前2:17",
     titleCopy:"声が帰ってくるまで、何年もかかることがある。", start:"通信を開始",
     titleFooter:"ニンボ・ワークスの物語", introEyebrow:"入場記録 · アーカイブ01",
     introDate:"10月18日 · 午前2:17", intro1:"古い工場は9年間、電気が止まったままだった。",
@@ -212,6 +241,15 @@ function setLanguage(code) {
   const t = translations[code];
   document.documentElement.lang = code;
   document.querySelector("#language-label").textContent = t.language;
+  document.querySelector("#device-label").textContent = t.deviceSettings;
+  document.querySelector('#device-mode option[value="pc"]').textContent = t.devicePc;
+  document.querySelector('#device-mode option[value="mobile"]').textContent = t.deviceMobile;
+  document.querySelector("#landscape-label").textContent = t.landscape;
+  document.querySelector("#rotate-title").textContent = t.rotateTitle;
+  document.querySelector("#rotate-copy").textContent = t.rotateCopy;
+  document.querySelector("#continue-portrait").textContent = t.continuePortrait;
+  document.querySelector("#device-note").textContent = state.deviceMode === "mobile" ? t.noteMobile : t.notePc;
+  document.querySelector("#touch-pulse").textContent = t.pulse;
   document.querySelector("#title-transmission").innerHTML = `<span class="signal-dot"></span> ${t.transmission}`;
   document.querySelector("#title-copy").textContent = t.titleCopy;
   document.querySelector("#start-label").textContent = t.start;
@@ -237,6 +275,26 @@ function setLanguage(code) {
   document.querySelector("#ending-small").textContent = t.endingSmall;
   document.querySelector("#restart-label").textContent = t.restart;
   try { localStorage.setItem("nimbo-language", code); } catch (_) {}
+}
+
+function setDeviceMode(mode, persist = true) {
+  state.deviceMode = mode === "mobile" ? "mobile" : "pc";
+  const game = document.querySelector("#game");
+  const settings = document.querySelector(".device-settings");
+  game.dataset.deviceMode = state.deviceMode;
+  settings.classList.toggle("pc-mode", state.deviceMode === "pc");
+  document.querySelector("#device-mode").value = state.deviceMode;
+  document.querySelector("#landscape-setting").hidden = state.deviceMode !== "mobile";
+  document.querySelector("#device-note").textContent =
+    state.deviceMode === "mobile" ? translations[state.language].noteMobile : translations[state.language].notePc;
+  if (persist) {
+    try { localStorage.setItem("nimbo-device-mode", state.deviceMode); } catch (_) {}
+  }
+}
+
+function updateOrientationPreference() {
+  state.landscape = document.querySelector("#landscape-mode").checked;
+  try { localStorage.setItem("nimbo-landscape", String(state.landscape)); } catch (_) {}
 }
 
 function objective(text) {
@@ -610,10 +668,9 @@ function interact() {
 
 function updateMovement(delta,time) {
   if(!state.active||state.finished)return;
-  const forward=Number(keys.has("w")||keys.has("arrowup")||keys.has("touch-forward"))-
-    Number(keys.has("s")||keys.has("arrowdown")||keys.has("touch-back"));
-  const side=Number(keys.has("d")||keys.has("touch-right"))-
-    Number(keys.has("a")||keys.has("touch-left"));
+  const forward=Number(keys.has("w")||keys.has("arrowup"))-
+    Number(keys.has("s")||keys.has("arrowdown"))-state.joystickY;
+  const side=Number(keys.has("d"))-Number(keys.has("a"))+state.joystickX;
   const length=Math.hypot(forward,side)||1;
   if(forward||side){
     const speed=3.15*delta/length;
@@ -626,6 +683,14 @@ function updateMovement(delta,time) {
   }else player.bob*=.84;
 }
 
+function activatePulse() {
+  if(!state.active||state.finished||performance.now()<state.pulseUntil)return;
+  state.pulseUntil=performance.now()+900;
+  const next=Number(signalValue.textContent||0);
+  signalValue.textContent=String((next+1)%100).padStart(2,"0");
+  if(state.radio)say(translations[state.language].pulse+"… algo respondió.",1800,"UNKNOWN");
+}
+
 function render(time) {
   const delta=Math.min(.05,(time-lastFrame)/1000);
   lastFrame=time;
@@ -635,7 +700,34 @@ function render(time) {
   requestAnimationFrame(render);
 }
 
-function enterIntro(){titleScreen.classList.add("hidden");introScreen.classList.remove("hidden");}
+function showIntro() {
+  document.querySelector("#rotate-screen").classList.add("hidden");
+  titleScreen.classList.add("hidden");
+  introScreen.classList.remove("hidden");
+}
+
+async function enterIntro() {
+  if (state.deviceMode !== "mobile" || !state.landscape || window.innerWidth > window.innerHeight) {
+    showIntro();
+    return;
+  }
+
+  try {
+    if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+    }
+  } catch {
+    // Some mobile browsers do not support fullscreen orientation locking.
+  }
+  try {
+    await screen.orientation?.lock("landscape");
+  } catch {
+    // Fall back to the rotate-phone prompt if the browser blocks orientation locking.
+  }
+
+  if (window.innerWidth > window.innerHeight) showIntro();
+  else document.querySelector("#rotate-screen").classList.remove("hidden");
+}
 
 function beginExploration(){
   document.querySelector("#arrival-cutscene").classList.add("hidden");
@@ -670,6 +762,18 @@ function playArrivalCutscene(){
   showLine();
 }
 document.querySelector("#start-button").addEventListener("click",enterIntro);
+document.querySelector("#continue-portrait").addEventListener("click",()=>{
+  state.landscape=false;
+  document.querySelector("#landscape-mode").checked=false;
+  updateOrientationPreference();
+  showIntro();
+});
+window.addEventListener("orientationchange",()=>{
+  if(window.innerWidth>window.innerHeight&&!document.querySelector("#rotate-screen").classList.contains("hidden"))showIntro();
+});
+window.addEventListener("resize",()=>{
+  if(window.innerWidth>window.innerHeight&&!document.querySelector("#rotate-screen").classList.contains("hidden"))showIntro();
+});
 document.querySelector("#enter-button").addEventListener("click",playArrivalCutscene);
 document.querySelector("#skip-cutscene").addEventListener("click",()=>{
   clearTimeout(state.cutsceneTimer);
@@ -679,6 +783,9 @@ document.querySelector("#skip-cutscene").addEventListener("click",()=>{
 document.querySelector("#restart-button").addEventListener("click",()=>window.location.reload());
 document.querySelector("#touch-interact").addEventListener("click",interact);
 document.querySelector("#language-select").addEventListener("change",(event)=>setLanguage(event.target.value));
+document.querySelector("#device-mode").addEventListener("change",(event)=>setDeviceMode(event.target.value));
+document.querySelector("#landscape-mode").addEventListener("change",updateOrientationPreference);
+document.querySelector("#touch-pulse").addEventListener("click",activatePulse);
 document.querySelector("#voice-toggle").addEventListener("click",(event)=>{
   state.voice=!state.voice;
   event.currentTarget.setAttribute("aria-pressed",String(state.voice));
@@ -694,15 +801,27 @@ document.querySelector("#subtitles-toggle").addEventListener("click",(event)=>{
 });
 
 let savedLanguage="es";
-try{savedLanguage=localStorage.getItem("nimbo-language")||"es";}catch(_){}
+let savedDevice="";
+let savedLandscape="true";
+try{
+  savedLanguage=localStorage.getItem("nimbo-language")||"es";
+  savedDevice=localStorage.getItem("nimbo-device-mode")||"";
+  savedLandscape=localStorage.getItem("nimbo-landscape")||"true";
+}catch(_){}
 if(translations[savedLanguage])document.querySelector("#language-select").value=savedLanguage;
+const defaultDevice=savedDevice||(matchMedia("(pointer: coarse)").matches?"mobile":"pc");
+document.querySelector("#landscape-mode").checked=savedLandscape!=="false";
+setDeviceMode(defaultDevice,false);
+state.landscape=document.querySelector("#landscape-mode").checked;
 setLanguage(savedLanguage);
 
 window.addEventListener("keydown",event=>{
   const key=event.key.toLowerCase();
-  if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"," "].includes(key))event.preventDefault();
   if(!state.active)return;
-  if(key==="e"||key===" ")interact();else keys.add(key);
+  if(["w","a","s","d","f","arrowup","arrowdown","arrowleft","arrowright"," "].includes(key))event.preventDefault();
+  if(key==="e"||key===" ")interact();
+  else if(key==="f")activatePulse();
+  else keys.add(key);
 });
 window.addEventListener("keyup",event=>keys.delete(event.key.toLowerCase()));
 window.addEventListener("blur",()=>keys.clear());
@@ -721,14 +840,38 @@ canvas.addEventListener("pointermove",event=>{
 canvas.addEventListener("pointerup",()=>state.dragging=false);
 canvas.addEventListener("pointercancel",()=>state.dragging=false);
 
-for(const button of document.querySelectorAll("[data-move]")){
-  const direction=button.dataset.move;
-  const down=event=>{event.preventDefault();keys.add(`touch-${direction}`);};
-  const up=event=>{event.preventDefault();keys.delete(`touch-${direction}`);};
-  button.addEventListener("pointerdown",down);
-  button.addEventListener("pointerup",up);
-  button.addEventListener("pointercancel",up);
-  button.addEventListener("pointerleave",up);
+const joystickBase=document.querySelector("#joystick-base");
+const joystickThumb=document.querySelector("#joystick-thumb");
+let joystickPointer=null;
+function moveJoystick(event) {
+  const rect=joystickBase.getBoundingClientRect();
+  const maxRadius=rect.width*.31;
+  const dx=event.clientX-(rect.left+rect.width/2);
+  const dy=event.clientY-(rect.top+rect.height/2);
+  const length=Math.hypot(dx,dy);
+  const scale=length>maxRadius?maxRadius/length:1;
+  const x=dx*scale,y=dy*scale;
+  state.joystickX=x/maxRadius;
+  state.joystickY=y/maxRadius;
+  joystickThumb.style.transform=`translate(${x}px, ${y}px)`;
 }
+function releaseJoystick(event) {
+  if(event.pointerId!==joystickPointer)return;
+  joystickPointer=null;
+  state.joystickX=0;
+  state.joystickY=0;
+  joystickThumb.style.transform="";
+}
+joystickBase.addEventListener("pointerdown",event=>{
+  event.preventDefault();
+  joystickPointer=event.pointerId;
+  joystickBase.setPointerCapture(event.pointerId);
+  moveJoystick(event);
+});
+joystickBase.addEventListener("pointermove",event=>{
+  if(event.pointerId===joystickPointer)moveJoystick(event);
+});
+joystickBase.addEventListener("pointerup",releaseJoystick);
+joystickBase.addEventListener("pointercancel",releaseJoystick);
 
 requestAnimationFrame(render);

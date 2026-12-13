@@ -7,7 +7,7 @@
     <meta name="description" content="Nimbo: The Last Signal — una experiencia de terror original en primera persona." />
     <link rel="icon" href="data:," />
     <title>Nimbo: The Last Signal</title>
-    <link rel="stylesheet" href="./styles.css?v=5" />
+    <link rel="stylesheet" href="./styles.css?v=6" />
   </head>
   <body>
     <main id="game">
@@ -27,6 +27,18 @@
               <option value="ja">日本語</option>
             </select>
           </div>
+          <div class="device-settings">
+            <label for="device-mode" id="device-label">MODO DE JUEGO</label>
+            <select id="device-mode" aria-labelledby="device-label">
+              <option value="pc">PC</option>
+              <option value="mobile">MÓVIL</option>
+            </select>
+            <label id="landscape-setting" class="landscape-setting">
+              <input id="landscape-mode" type="checkbox" checked />
+              <span id="landscape-label">Jugar en horizontal</span>
+            </label>
+            <p id="device-note" class="device-note">El móvil mostrará controles táctiles.</p>
+          </div>
           <div class="eyebrow" id="title-transmission"><span class="signal-dot"></span> TRANSMISIÓN RECIBIDA · 02:17 AM</div>
           <h1 id="game-title">NIMBO</h1>
           <p class="subtitle">THE LAST SIGNAL</p>
@@ -36,6 +48,15 @@
           <p class="title-footer" id="title-footer">UNA HISTORIA DE NIMBO WORKS <span>·</span> CAPÍTULO 01</p>
         </div>
         <div class="version-mark">PROTOTIPO INTERACTIVO</div>
+      </section>
+
+      <section id="rotate-screen" class="screen rotate-screen hidden" aria-live="polite">
+        <div class="rotate-card">
+          <div class="rotate-symbol" aria-hidden="true">▯<span>↻</span></div>
+          <p class="eyebrow" id="rotate-title">GIRA TU TELÉFONO</p>
+          <p id="rotate-copy">Para una mejor experiencia, mantén el móvil en horizontal.</p>
+          <button type="button" id="continue-portrait" class="text-button">CONTINUAR EN VERTICAL</button>
+        </div>
       </section>
 
       <section id="intro-screen" class="screen hidden" aria-live="polite">
@@ -95,18 +116,19 @@
         <div class="reticle" aria-hidden="true"><span></span></div>
         <div id="interaction-hint" class="interaction-hint"></div>
         <div id="subtitle" class="subtitle-box" aria-live="polite"></div>
-        <div class="controls-hint"><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span> MOVER <span class="hint-divider">·</span> ARRASTRAR MIRAR <span class="hint-divider">·</span> <span class="keycap keycap-e">E</span> INTERACTUAR</div>
+        <div class="controls-hint"><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span> MOVER <span class="hint-divider">·</span> ARRASTRAR MIRAR <span class="hint-divider">·</span> <span class="keycap keycap-e">E</span> INTERACTUAR <span class="hint-divider">·</span> <span class="keycap">F</span> PULSO</div>
         <div class="touch-controls" aria-label="Controles táctiles">
-          <div class="dpad">
-            <button type="button" class="move-button up" data-move="forward" aria-label="Avanzar">▲</button>
-            <button type="button" class="move-button left" data-move="left" aria-label="Mover a la izquierda">◀</button>
-            <button type="button" class="move-button down" data-move="back" aria-label="Retroceder">▼</button>
-            <button type="button" class="move-button right" data-move="right" aria-label="Mover a la derecha">▶</button>
+          <div id="joystick-base" class="joystick-base" role="application" aria-label="Joystick virtual para moverse">
+            <div class="joystick-ring"></div>
+            <button id="joystick-thumb" type="button" class="joystick-thumb" aria-label="Mover al mantener y arrastrar"></button>
           </div>
-          <button type="button" id="touch-interact" class="touch-interact">INTERACTUAR</button>
+          <div class="touch-actions">
+            <button type="button" id="touch-pulse" class="touch-pulse">PULSO</button>
+            <button type="button" id="touch-interact" class="touch-interact">INTERACTUAR</button>
+          </div>
         </div>
       </div>
     </main>
-    <script type="module" src="./game.js?v=11"></script>
+    <script type="module" src="./game.js?v=12"></script>
   </body>
 </html>

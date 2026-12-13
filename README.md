@@ -14,7 +14,8 @@ Then open <http://localhost:8000>.
 
 ## Controls
 
-- **Desktop:** WASD to move, drag to look, E to interact.
-- **Mobile:** use the on-screen movement pad, drag to look, and tap INTERACT.
+- Choose **PC** or **Mobile** on the title screen. Mobile mode offers landscape play when supported by the browser, with a rotate-phone prompt as a fallback.
+- **PC:** WASD to move, drag to look, E to interact, and F to emit a signal pulse.
+- **Mobile:** drag the virtual joystick to move, drag the scene to look, and tap INTERACT or PULSE.
 
 This prototype uses original environments and characters. It is an independent work, not affiliated with or based on another game's assets.

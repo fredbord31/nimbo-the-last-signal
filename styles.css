@@ -76,6 +76,50 @@ button { font: inherit; }
   cursor: pointer;
 }
 
+.device-settings {
+  display: grid;
+  grid-template-columns: auto minmax(110px, 1fr);
+  align-items: center;
+  gap: 8px 12px;
+  width: min(320px, 100%);
+  margin: 20px auto 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(218,210,192,.15);
+  background: rgba(8,12,16,.6);
+  text-align: left;
+}
+.device-settings > label:first-child {
+  color: #a7aaa3;
+  font: 8px "DM Mono", monospace;
+  letter-spacing: .13em;
+}
+.device-settings select {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 9px;
+  border: 1px solid rgba(216,203,181,.24);
+  background: #0d1216;
+  color: #e2ddcf;
+  font: 10px "DM Mono", monospace;
+}
+.landscape-setting {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #d3cfc4;
+  font-size: 11px;
+  cursor: pointer;
+}
+.landscape-setting input { accent-color: var(--amber); }
+.device-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #898f8d;
+  font: 9px/1.5 "DM Mono", monospace;
+}
+.device-settings.pc-mode .landscape-setting { opacity: .46; pointer-events: none; }
+
 .eyebrow, .title-footer, .version-mark, .intro-date, .ending-label, .ending-small {
   font: 10px/1.6 "DM Mono", monospace;
   letter-spacing: .19em;
@@ -131,6 +175,12 @@ h1 {
 .ending-small { margin-top: 31px; color: #8d9291; }
 .text-button { padding: 10px; border: 0; background: transparent; color: var(--amber); font: 9px "DM Mono", monospace; letter-spacing: .15em; cursor: pointer; }
 .text-button span { margin-left: 7px; }
+.rotate-screen { z-index: 20; background: rgba(4,7,10,.96); }
+.rotate-card { width: min(360px,100%); text-align: center; }
+.rotate-symbol { position: relative; margin: 0 auto 24px; color: var(--amber); font: 72px/1 "DM Sans", sans-serif; }
+.rotate-symbol span { position: absolute; right: 22%; bottom: -5px; font-size: 31px; }
+.rotate-card .eyebrow { justify-content: center; color: var(--amber); }
+.rotate-card > p:not(.eyebrow) { color: #c4c6c0; font: 16px/1.6 "Playfair Display", Georgia, serif; }
 
 .hud { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
 .hud.hidden { opacity: 0; visibility: hidden; }
@@ -179,17 +229,66 @@ h1 {
 .keycap { display: inline-grid; place-items: center; min-width: 16px; height: 17px; margin: 0 2px; border: 1px solid rgba(220, 215, 200, .3); color: #e0d9ca; font-size: 8px; }
 .keycap-e { margin-left: 3px; }.hint-divider { margin: 0 9px; color: var(--amber); }
 .touch-controls { display: none; position: absolute; left: 24px; right: 24px; bottom: max(20px, env(safe-area-inset-bottom)); align-items: end; justify-content: space-between; pointer-events: auto; }
-.dpad { position: relative; width: 134px; height: 116px; }
-.move-button, .touch-interact { display: grid; place-items: center; border: 1px solid rgba(226, 218, 201, .3); background: rgba(9, 12, 15, .55); color: #eee5d3; touch-action: none; user-select: none; -webkit-user-select: none; }
-.move-button { position: absolute; width: 39px; height: 37px; border-radius: 4px; font-size: 13px; }
-.move-button.up { top: 0; left: 47px; }.move-button.left { top: 40px; left: 4px; }.move-button.down { top: 40px; left: 47px; }.move-button.right { top: 40px; left: 90px; }
-.touch-interact { min-width: 108px; height: 44px; margin-bottom: 12px; border-color: rgba(211, 166, 109, .7); font: 9px "DM Mono", monospace; letter-spacing: .1em; }
+.joystick-base {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 134px;
+  height: 134px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(30,38,42,.35) 0 45%, rgba(5,8,10,.25) 46% 100%);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.joystick-ring {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(226,218,201,.24);
+  border-radius: 50%;
+  box-shadow: inset 0 0 25px rgba(0,0,0,.4), 0 0 16px rgba(0,0,0,.25);
+}
+.joystick-thumb {
+  position: absolute;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  border: 1px solid rgba(226,218,201,.56);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, rgba(96,107,105,.88), rgba(22,29,32,.92) 72%);
+  box-shadow: 0 5px 16px rgba(0,0,0,.55), inset 0 1px 5px rgba(255,255,255,.12);
+  touch-action: none;
+}
+.joystick-thumb:active { border-color: var(--amber); }
+.touch-actions { display: flex; flex-direction: column; align-items: end; gap: 12px; margin-bottom: 8px; }
+.touch-interact, .touch-pulse {
+  display: grid;
+  place-items: center;
+  min-width: 112px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid rgba(226,218,201,.38);
+  background: rgba(9,12,15,.74);
+  color: #eee5d3;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  font: 9px "DM Mono", monospace;
+  letter-spacing: .1em;
+}
+.touch-interact { min-width: 132px; min-height: 54px; border-color: rgba(211,166,109,.72); }
+.touch-pulse { min-width: 92px; min-height: 38px; color: #bfd9e2; }
 
 @keyframes pulse { 50% { opacity: .35; box-shadow: 0 0 4px #d0735b; } }
 @keyframes card-in { from { opacity: 0; transform: translateY(13px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (max-width: 700px) {
   .screen { padding: 18px; }
+  .title-card { padding-top: 40px; }
+  .language-picker { top: 10px; right: 12px; }
+  .language-picker select { min-width: 92px; }
+  .device-settings { margin-top: 14px; padding: 10px 12px; gap: 7px 10px; }
+  .device-note { font-size: 8px; }
   .title-card .eyebrow { font-size: 8px; }
   .title-footer { margin-top: 42px; }
   .hud-top { top: max(15px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); gap: 7px; }
@@ -198,13 +297,16 @@ h1 {
   .objective { position: absolute; top: 43px; left: 0; max-width: min(340px, 80vw); padding: 8px 10px; font-size: 10px; }
   .signal-readout { font-size: 7px; gap: 6px; }
   .controls-hint { display: none; }
-  .touch-controls { display: flex; }
+  .touch-controls { display: flex; left: 18px; right: 18px; }
   .subtitle-box { bottom: 150px; font-size: 14px; }
   .interaction-hint { top: calc(50% + 25px); font-size: 8px; }
   .intro-card, .ending-card { padding: 32px 22px; }
   .intro-line { font-size: 16px; }
   .version-mark { right: 14px; bottom: 12px; font-size: 7px; }
   .settings-strip { right: 14px; bottom: 150px; }
+  .joystick-base { width: 122px; height: 122px; }
+  .joystick-thumb { width: 51px; height: 51px; }
+  .touch-actions { gap: 9px; }
 }
 
 @media (max-height: 530px) and (orientation: landscape) {
@@ -212,8 +314,33 @@ h1 {
   .title-rule { margin: 17px auto 14px; }
   .primary-button { margin-top: 20px; }
   .touch-controls { bottom: 8px; transform: scale(.8); transform-origin: bottom left; }
-  .touch-interact { transform: scale(.9); transform-origin: bottom right; }
+  .touch-actions { transform: scale(.9); transform-origin: bottom right; }
   .subtitle-box { bottom: 76px; }
+}
+
+#game[data-device-mode="pc"] .touch-controls { display: none !important; }
+#game[data-device-mode="pc"] .controls-hint { display: block; }
+#game[data-device-mode="mobile"] .touch-controls { display: flex; }
+#game[data-device-mode="mobile"] .controls-hint { display: none; }
+
+@media (orientation: landscape) and (max-height: 530px) {
+  .title-card { width: min(620px, 88vw); }
+  .title-card h1 { font-size: clamp(52px, 12vh, 78px); margin-top: 8px; }
+  .title-card .title-rule { margin: 10px auto 8px; }
+  .title-card .title-copy { font-size: 14px; line-height: 1.4; }
+  .title-card .primary-button { min-height: 40px; margin-top: 10px; }
+  .title-card .title-footer { margin-top: 12px; }
+  .device-settings { margin-top: 8px; padding: 6px 10px; }
+}
+
+@media (orientation: landscape) and (max-height: 530px) {
+  .title-card { width: min(620px, 88vw); }
+  .title-card h1 { font-size: clamp(52px, 12vh, 78px); margin-top: 8px; }
+  .title-card .title-rule { margin: 10px auto 8px; }
+  .title-card .title-copy { font-size: 14px; line-height: 1.4; }
+  .title-card .primary-button { min-height: 40px; margin-top: 10px; }
+  .title-card .title-footer { margin-top: 12px; }
+  .device-settings { margin-top: 8px; padding: 6px 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

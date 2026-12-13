@@ -297,7 +297,8 @@ export function createScene3D(canvas) {
       const item=lights[i];
       lightPositions.set(item.position,i*3);
       const flicker=Math.sin(time*.009+item.phase)>0.985?.16:(state.power?1.18:.82);
-      lightStrengths[i]=item.strength*flicker;
+      const pulseBoost=state.pulseUntil>time?2.8:1;
+      lightStrengths[i]=item.strength*flicker*pulseBoost;
       lightColors.set(item.color,i*3);
     }
     gl.uniform3fv(u["uLightPositions[0]"],lightPositions);
