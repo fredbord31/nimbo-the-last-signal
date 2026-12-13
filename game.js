@@ -1,5 +1,6 @@
+import { createScene3D } from "./scene3d.js?v=6";
+
 const canvas = document.querySelector("#scene");
-const ctx = canvas.getContext("2d", { alpha: false });
 const titleScreen = document.querySelector("#title-screen");
 const introScreen = document.querySelector("#intro-screen");
 const endingScreen = document.querySelector("#ending-screen");
@@ -13,7 +14,7 @@ const state = {
   active: false, fuse: false, power: false, radio: false, frequency: 0,
   finished: false, yaw: 0, pitch: 0, dragging: false, lastX: 0, lastY: 0,
   lookingAt: "", subtitleTimer: 0, doorOpen: 0, startTime: performance.now(),
-  language: "es", voice: true, subtitles: true, cutsceneTimer: null
+  language: "es", voice: true, subtitles: true, cutsceneTimer: null, finishTime: 0
 };
 const translations = {
   es: {
@@ -156,6 +157,7 @@ let viewWidth = 0;
 let viewHeight = 0;
 let dpr = 1;
 let lastFrame = performance.now();
+let scene3d;
 
 function resize() {
   const rect = canvas.getBoundingClientRect();
@@ -164,10 +166,12 @@ function resize() {
   viewHeight = rect.height;
   canvas.width = Math.round(viewWidth * dpr);
   canvas.height = Math.round(viewHeight * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  scene3d?.resize();
 }
 window.addEventListener("resize", resize);
 resize();
+scene3d = createScene3D(canvas);
+scene3d.resize();
 
 function say(text, duration = 3600, speaker = "RADIO") {
   subtitle.textContent = text;
@@ -597,7 +601,7 @@ function interact() {
   }
   if(id==="door"){
     if(!state.radio)return say(g[8],3600,"RADIO");
-    state.finished=true;objective(translations[state.language].complete);
+    state.finished=true;state.finishTime=performance.now();objective(translations[state.language].complete);
     hint.textContent="";say(g[9],4100,"UNKNOWN");
     window.setTimeout(()=>say(translations[state.language].endingQuote,3600,"UNKNOWN"),1800);
     window.setTimeout(()=>{endingScreen.classList.remove("hidden");},5400);
@@ -626,19 +630,7 @@ function render(time) {
   const delta=Math.min(.05,(time-lastFrame)/1000);
   lastFrame=time;
   updateMovement(delta,time);
-  ctx.fillStyle="#080d12";
-  ctx.fillRect(0,0,viewWidth,viewHeight);
-  floorPlan();
-
-  pipe(-3.28,4.48,9,-12,"#4b5657",3);
-  pipe(3.27,4.54,9,-12,"#524a40",4);
-  pipe(-2.8,4.83,8,7.7,"#655343",2);
-  drawWorkshop();
-  drawBreaker();
-  drawRadio();
-  drawDoor();
-  drawFigure();
-  drawAtmosphere(time);
+  scene3d.render(time,player,state);
   updateHint();
   requestAnimationFrame(render);
 }

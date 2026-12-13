@@ -1,6 +1,6 @@
 # Nimbo: The Last Signal
 
-An original, atmospheric first-person horror game prototype for desktop and mobile browsers. It renders its perspective 3D-style scene on a Canvas, with no external game engine, assets, or network dependencies.
+An original, atmospheric first-person horror game prototype for desktop and mobile browsers. Its corridor and props are rendered as real-time 3D geometry with WebGL; no external game engine, assets, or network dependencies are required.
 
 ## Run locally
 
