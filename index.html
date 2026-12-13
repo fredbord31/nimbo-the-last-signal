@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#090d12" />
+    <meta name="description" content="Nimbo: The Last Signal — una experiencia de terror original en primera persona." />
+    <link rel="icon" href="data:," />
+    <title>Nimbo: The Last Signal</title>
+    <link rel="stylesheet" href="./styles.css?v=2" />
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="scene" aria-label="Escena 3D de Nimbo Works"></canvas>
+
+      <section id="title-screen" class="screen" aria-labelledby="game-title">
+        <div class="title-card">
+          <div class="eyebrow"><span class="signal-dot"></span> TRANSMISIÓN RECIBIDA · 02:17 AM</div>
+          <h1 id="game-title">NIMBO</h1>
+          <p class="subtitle">THE LAST SIGNAL</p>
+          <div class="title-rule"></div>
+          <p class="title-copy">Algunas voces tardan años en encontrar el camino de vuelta.</p>
+          <button id="start-button" class="primary-button">INICIAR TRANSMISIÓN <span aria-hidden="true">→</span></button>
+          <p class="title-footer">UNA HISTORIA DE NIMBO WORKS <span>·</span> CAPÍTULO 01</p>
+        </div>
+        <div class="version-mark">PROTOTIPO INTERACTIVO</div>
+      </section>
+
+      <section id="intro-screen" class="screen hidden" aria-live="polite">
+        <div class="intro-card">
+          <div class="eyebrow">REGISTRO DE ENTRADA · ARCHIVO 01</div>
+          <p class="intro-date">18 DE OCTUBRE · 02:17 AM</p>
+          <p class="intro-line">La vieja fábrica llevaba nueve años sin electricidad.</p>
+          <p class="intro-line">Anoche, la radio de emergencias pronunció tu nombre.</p>
+          <p class="intro-line">La señal viene del interior. Y alguien sigue esperando.</p>
+          <button id="enter-button" class="primary-button">ENTRAR EN NIMBO WORKS <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section id="ending-screen" class="screen hidden" aria-live="polite">
+        <div class="ending-card">
+          <div class="eyebrow"><span class="signal-dot"></span> TRANSMISIÓN INTERRUMPIDA</div>
+          <p class="ending-label">CAPÍTULO 01 · FIN</p>
+          <h2>¿Quién está al otro lado?</h2>
+          <p>La puerta se abre. Desde la oscuridad, la radio repite tu voz:</p>
+          <blockquote>«No entres, Lía. Todavía estoy aquí».</blockquote>
+          <p class="ending-small">La transmisión continúa…</p>
+          <button id="restart-button" class="text-button">VOLVER AL INICIO <span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+
+      <div id="hud" class="hud hidden">
+        <div class="hud-top">
+          <div class="chapter-tag"><span class="chapter-index">01</span><span>NIMBO WORKS</span></div>
+          <div id="objective" class="objective"><span class="objective-mark">◈</span><span id="objective-text">Encuentra un fusible para reactivar la corriente.</span></div>
+          <div class="signal-readout"><span class="signal-bars"><i></i><i></i><i></i></span><span>SEÑAL <b id="signal-value">04</b></span></div>
+        </div>
+        <div class="reticle" aria-hidden="true"><span></span></div>
+        <div id="interaction-hint" class="interaction-hint"></div>
+        <div id="subtitle" class="subtitle-box" aria-live="polite"></div>
+        <div class="controls-hint"><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span> MOVER <span class="hint-divider">·</span> ARRASTRAR MIRAR <span class="hint-divider">·</span> <span class="keycap keycap-e">E</span> INTERACTUAR</div>
+        <div class="touch-controls" aria-label="Controles táctiles">
+          <div class="dpad">
+            <button type="button" class="move-button up" data-move="forward" aria-label="Avanzar">▲</button>
+            <button type="button" class="move-button left" data-move="left" aria-label="Mover a la izquierda">◀</button>
+            <button type="button" class="move-button down" data-move="back" aria-label="Retroceder">▼</button>
+            <button type="button" class="move-button right" data-move="right" aria-label="Mover a la derecha">▶</button>
+          </div>
+          <button type="button" id="touch-interact" class="touch-interact">INTERACTUAR</button>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="./game.js?v=2"></script>
+  </body>
+</html>
