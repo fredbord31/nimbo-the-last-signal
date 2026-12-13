@@ -12,7 +12,137 @@ const signalValue = document.querySelector("#signal-value");
 const state = {
   active: false, fuse: false, power: false, radio: false, frequency: 0,
   finished: false, yaw: 0, pitch: 0, dragging: false, lastX: 0, lastY: 0,
-  lookingAt: "", subtitleTimer: 0, doorOpen: 0, startTime: performance.now()
+  lookingAt: "", subtitleTimer: 0, doorOpen: 0, startTime: performance.now(),
+  language: "es", voice: true, subtitles: true, cutsceneTimer: null
+};
+const translations = {
+  es: {
+    locale:"es-ES", language:"IDIOMA", transmission:"TRANSMISIÓN RECIBIDA · 02:17 AM",
+    titleCopy:"Algunas voces tardan años en encontrar el camino de vuelta.", start:"INICIAR TRANSMISIÓN",
+    titleFooter:"UNA HISTORIA DE NIMBO WORKS", introEyebrow:"REGISTRO DE ENTRADA · ARCHIVO 01",
+    introDate:"18 DE OCTUBRE · 02:17 AM", intro1:"La vieja fábrica llevaba nueve años sin electricidad.",
+    intro2:"Anoche, la radio de emergencias pronunció tu nombre.", intro3:"La señal viene del interior. Y alguien sigue esperando.",
+    enter:"ENTRAR EN NIMBO WORKS", skip:"OMITIR", location:"02:17 AM · AUTOPISTA 41",
+    voiceOn:"VOZ ACTIVADA", voiceOff:"VOZ DESACTIVADA", subtitles:"SUBTÍTULOS",
+    objective:"Encuentra un fusible para reactivar la corriente.",
+    restore:"Instala el fusible en el panel eléctrico.", radioObjective:"Busca una señal en la radio del taller.",
+    doorObjective:"La señal viene de la puerta sellada.", complete:"La puerta está abierta. Algo ha respondido.",
+    endingEyebrow:"TRANSMISIÓN INTERRUMPIDA", endingLabel:"CAPÍTULO 01 · FIN",
+    endingTitle:"¿Quién está al otro lado?", endingCopy:"La puerta se abre. Desde la oscuridad, la radio repite tu voz:",
+    endingQuote:"«No entres, Lía. Todavía estoy aquí».", endingSmall:"La transmisión continúa…", restart:"VOLVER AL INICIO",
+    cutscene:[["RADIO","Lía, si puedes escuchar esto... no te acerques a la fábrica."],["LÍA","Ya no queda nadie que pueda decirme qué ocurrió."],["RADIO","Eso no es verdad. Tú estabas aquí antes que nosotros."],["LÍA","¿Quién eres?"],["DESCONOCIDO","Soy quien dejó encendida tu radio nueve años después."]],
+    hintFuse:"[ E ] RECOGER FUSIBLE", hintBreakerOff:"FALTA UN FUSIBLE", hintBreakerOn:"[ E ] INSTALAR FUSIBLE",
+    hintRadioOff:"SIN CORRIENTE", hintRadioOn:"[ E ] SINTONIZAR RADIO", hintDoorOn:"[ E ] ABRIR LA PUERTA",
+    hintDoorOff:"LA PUERTA ESTÁ SELLADA"
+  },
+  en: {
+    locale:"en-US", language:"LANGUAGE", transmission:"SIGNAL RECEIVED · 02:17 AM",
+    titleCopy:"Some voices take years to find their way back.", start:"START TRANSMISSION",
+    titleFooter:"A NIMBO WORKS STORY", introEyebrow:"ENTRY RECORD · ARCHIVE 01",
+    introDate:"OCTOBER 18 · 02:17 AM", intro1:"The old factory had been without power for nine years.",
+    intro2:"Last night, the emergency radio spoke your name.", intro3:"The signal comes from inside. Someone is still waiting.",
+    enter:"ENTER NIMBO WORKS", skip:"SKIP", location:"02:17 AM · HIGHWAY 41",
+    voiceOn:"VOICE ON", voiceOff:"VOICE OFF", subtitles:"SUBTITLES",
+    objective:"Find a fuse to restore power.", restore:"Install the fuse in the electrical panel.",
+    radioObjective:"Search for a signal on the workshop radio.", doorObjective:"The signal is coming from the sealed door.",
+    complete:"The door is open. Something answered.", endingEyebrow:"TRANSMISSION INTERRUPTED",
+    endingLabel:"CHAPTER 01 · END", endingTitle:"Who is on the other side?",
+    endingCopy:"The door opens. From the darkness, the radio repeats your voice:",
+    endingQuote:"“Don't enter, Lia. I'm still here.”", endingSmall:"The transmission continues…", restart:"RETURN TO TITLE",
+    cutscene:[["RADIO","Lia, if you can hear this... do not enter the factory."],["LIA","No one is left who can tell me what happened."],["RADIO","That isn't true. You were here before we were."],["LIA","Who are you?"],["UNKNOWN","I am the one who kept your radio on nine years later."]],
+    hintFuse:"[ E ] TAKE FUSE", hintBreakerOff:"A FUSE IS MISSING", hintBreakerOn:"[ E ] INSTALL FUSE",
+    hintRadioOff:"NO POWER", hintRadioOn:"[ E ] TUNE RADIO", hintDoorOn:"[ E ] OPEN DOOR", hintDoorOff:"THE DOOR IS SEALED"
+  },
+  it: {
+    locale:"it-IT", language:"LINGUA", transmission:"TRASMISSIONE RICEVUTA · 02:17",
+    titleCopy:"Alcune voci impiegano anni per trovare la strada.", start:"AVVIA TRASMISSIONE",
+    titleFooter:"UNA STORIA DI NIMBO WORKS", introEyebrow:"REGISTRO INGRESSO · ARCHIVIO 01",
+    introDate:"18 OTTOBRE · 02:17", intro1:"La vecchia fabbrica era senza elettricità da nove anni.",
+    intro2:"Ieri notte, la radio d'emergenza ha pronunciato il tuo nome.", intro3:"Il segnale arriva dall'interno. Qualcuno ti sta ancora aspettando.",
+    enter:"ENTRA NEI NIMBO WORKS", skip:"SALTA", location:"02:17 · AUTOSTRADA 41",
+    voiceOn:"VOCE ATTIVA", voiceOff:"VOCE DISATTIVATA", subtitles:"SOTTOTITOLI",
+    objective:"Trova un fusibile per ripristinare la corrente.", restore:"Installa il fusibile nel quadro elettrico.",
+    radioObjective:"Cerca un segnale sulla radio del laboratorio.", doorObjective:"Il segnale viene dalla porta sigillata.",
+    complete:"La porta è aperta. Qualcosa ha risposto.", endingEyebrow:"TRASMISSIONE INTERRROTA",
+    endingLabel:"CAPITOLO 01 · FINE", endingTitle:"Chi c'è dall'altra parte?",
+    endingCopy:"La porta si apre. Dal buio, la radio ripete la tua voce:", endingQuote:"«Non entrare, Lia. Sono ancora qui».",
+    endingSmall:"La trasmissione continua…", restart:"TORNA ALL'INIZIO",
+    cutscene:[["RADIO","Lia, se puoi sentirmi... non entrare in fabbrica."],["LIA","Non è rimasto nessuno che possa dirmi cos'è successo."],["RADIO","Non è vero. Tu eri qui prima di noi."],["LIA","Chi sei?"],["SCONOSCIUTO","Sono quello che ha lasciato accesa la tua radio nove anni dopo."]],
+    hintFuse:"[ E ] PRENDI FUSIBILE", hintBreakerOff:"MANCA UN FUSIBILE", hintBreakerOn:"[ E ] INSTALLA FUSIBILE",
+    hintRadioOff:"SENZA CORRENTE", hintRadioOn:"[ E ] SINTONIZZA RADIO", hintDoorOn:"[ E ] APRI PORTA", hintDoorOff:"PORTA SIGILLATA"
+  },
+  fr: {
+    locale:"fr-FR", language:"LANGUE", transmission:"SIGNAL REÇU · 02:17",
+    titleCopy:"Certaines voix mettent des années à retrouver leur chemin.", start:"DÉMARRER LA TRANSMISSION",
+    titleFooter:"UNE HISTOIRE NIMBO WORKS", introEyebrow:"REGISTRE D'ENTRÉE · ARCHIVE 01",
+    introDate:"18 OCTOBRE · 02:17", intro1:"L'usine était privée d'électricité depuis neuf ans.",
+    intro2:"Cette nuit, la radio d'urgence a prononcé ton nom.", intro3:"Le signal vient de l'intérieur. Quelqu'un attend encore.",
+    enter:"ENTRER CHEZ NIMBO WORKS", skip:"PASSER", location:"02:17 · AUTOROUTE 41",
+    voiceOn:"VOIX ACTIVÉE", voiceOff:"VOIX DÉSACTIVÉE", subtitles:"SOUS-TITRES",
+    objective:"Trouve un fusible pour rétablir le courant.", restore:"Installe le fusible dans le tableau.",
+    radioObjective:"Cherche un signal sur la radio.", doorObjective:"Le signal vient de la porte scellée.",
+    complete:"La porte est ouverte. Quelque chose a répondu.", endingEyebrow:"TRANSMISSION INTERROMPUE",
+    endingLabel:"CHAPITRE 01 · FIN", endingTitle:"Qui est derrière la porte?",
+    endingCopy:"La porte s'ouvre. Dans les ténèbres, la radio répète ta voix:",
+    endingQuote:"« N'entre pas, Lia. Je suis encore là ».", endingSmall:"La transmission continue…", restart:"RETOUR À L'ACCUEIL",
+    cutscene:[["RADIO","Lia, si tu m'entends... n'entre pas dans l'usine."],["LIA","Il ne reste personne pour me dire ce qui s'est passé."],["RADIO","Ce n'est pas vrai. Tu étais là avant nous."],["LIA","Qui es-tu ?"],["INCONNU","Je suis celui qui a gardé ta radio allumée neuf ans plus tard."]],
+    hintFuse:"[ E ] PRENDRE LE FUSIBLE", hintBreakerOff:"IL MANQUE UN FUSIBLE", hintBreakerOn:"[ E ] INSTALLER LE FUSIBLE",
+    hintRadioOff:"SANS COURANT", hintRadioOn:"[ E ] SYNCHRONISER", hintDoorOn:"[ E ] OUVRIR LA PORTE", hintDoorOff:"PORTE SCELLÉE"
+  },
+  pt: {
+    locale:"pt-BR", language:"IDIOMA", transmission:"SINAL RECEBIDO · 02:17",
+    titleCopy:"Algumas vozes levam anos para encontrar o caminho de volta.", start:"INICIAR TRANSMISSÃO",
+    titleFooter:"UMA HISTÓRIA DA NIMBO WORKS", introEyebrow:"REGISTRO DE ENTRADA · ARQUIVO 01",
+    introDate:"18 DE OUTUBRO · 02:17", intro1:"A velha fábrica estava sem eletricidade havia nove anos.",
+    intro2:"Na noite passada, o rádio de emergência disse seu nome.", intro3:"O sinal vem de dentro. Alguém ainda está esperando.",
+    enter:"ENTRAR NA NIMBO WORKS", skip:"PULAR", location:"02:17 · AUTOESTRADA 41",
+    voiceOn:"VOZ ATIVADA", voiceOff:"VOZ DESATIVADA", subtitles:"LEGENDAS",
+    objective:"Encontre um fusível para restaurar a energia.", restore:"Instale o fusível no painel elétrico.",
+    radioObjective:"Procure um sinal no rádio da oficina.", doorObjective:"O sinal vem da porta selada.",
+    complete:"A porta está aberta. Algo respondeu.", endingEyebrow:"TRANSMISSÃO INTERROMPIDA",
+    endingLabel:"CAPÍTULO 01 · FIM", endingTitle:"Quem está do outro lado?",
+    endingCopy:"A porta se abre. Nas sombras, o rádio repete sua voz:", endingQuote:"«Não entre, Lia. Ainda estou aqui».",
+    endingSmall:"A transmissão continua…", restart:"VOLTAR AO INÍCIO",
+    cutscene:[["RÁDIO","Lia, se você consegue ouvir... não entre na fábrica."],["LIA","Não resta ninguém que possa dizer o que aconteceu."],["RÁDIO","Isso não é verdade. Você estava aqui antes de nós."],["LIA","Quem é você?"],["DESCONHECIDO","Sou quem deixou seu rádio ligado nove anos depois."]],
+    hintFuse:"[ E ] PEGAR FUSÍVEL", hintBreakerOff:"FALTA UM FUSÍVEL", hintBreakerOn:"[ E ] INSTALAR FUSÍVEL",
+    hintRadioOff:"SEM ENERGIA", hintRadioOn:"[ E ] SINTONIZAR", hintDoorOn:"[ E ] ABRIR PORTA", hintDoorOff:"PORTA SELADA"
+  },
+  de: {
+    locale:"de-DE", language:"SPRACHE", transmission:"SIGNAL EMPFANGEN · 02:17",
+    titleCopy:"Manche Stimmen brauchen Jahre, um den Weg zurückzufinden.", start:"ÜBERTRAGUNG STARTEN",
+    titleFooter:"EINE NIMBO-WORKS-GESCHICHTE", introEyebrow:"ZUGANGSPROTOKOLL · ARCHIV 01",
+    introDate:"18. OKTOBER · 02:17", intro1:"Die alte Fabrik war seit neun Jahren ohne Strom.",
+    intro2:"Gestern Nacht sprach das Notfallradio deinen Namen.", intro3:"Das Signal kommt aus dem Inneren. Jemand wartet noch.",
+    enter:"NIMBO WORKS BETRETEN", skip:"ÜBERSPRINGEN", location:"02:17 · AUTOBAHN 41",
+    voiceOn:"SPRACHE AN", voiceOff:"SPRACHE AUS", subtitles:"UNtertitel",
+    objective:"Finde eine Sicherung, um Strom wiederherzustellen.", restore:"Setze die Sicherung in den Schaltschrank.",
+    radioObjective:"Suche auf dem Werkfunkgerät nach einem Signal.", doorObjective:"Das Signal kommt von der versiegelten Tür.",
+    complete:"Die Tür ist offen. Etwas hat geantwortet.", endingEyebrow:"ÜBERTRAGUNG UNTERBROCHEN",
+    endingLabel:"KAPITEL 01 · ENDE", endingTitle:"Wer ist auf der anderen Seite?",
+    endingCopy:"Die Tür öffnet sich. Aus der Dunkelheit wiederholt das Radio deine Stimme:",
+    endingQuote:"„Geh nicht hinein, Lia. Ich bin noch hier.“", endingSmall:"Die Übertragung geht weiter…", restart:"ZURÜCK ZUM TITEL",
+    cutscene:[["RADIO","Lia, wenn du das hörst... betritt die Fabrik nicht."],["LIA","Niemand lebt mehr, der mir sagen kann, was passiert ist."],["RADIO","Das stimmt nicht. Du warst schon hier, bevor wir da waren."],["LIA","Wer bist du?"],["UNBEKANNT","Ich bin derjenige, der dein Radio neun Jahre später eingeschaltet hat."]],
+    hintFuse:"[ E ] SICHERUNG NEHMEN", hintBreakerOff:"SICHERUNG FEHLT", hintBreakerOn:"[ E ] SICHERUNG EINSETZEN",
+    hintRadioOff:"KEIN STROM", hintRadioOn:"[ E ] RADIO EINSTELLEN", hintDoorOn:"[ E ] TÜRE ÖFFNEN", hintDoorOff:"TÜR IST VERSIEGELT"
+  },
+  ja: {
+    locale:"ja-JP", language:"言語", transmission:"信号受信 · 午前2:17",
+    titleCopy:"声が帰ってくるまで、何年もかかることがある。", start:"通信を開始",
+    titleFooter:"ニンボ・ワークスの物語", introEyebrow:"入場記録 · アーカイブ01",
+    introDate:"10月18日 · 午前2:17", intro1:"古い工場は9年間、電気が止まったままだった。",
+    intro2:"昨夜、緊急ラジオがあなたの名前を呼んだ。", intro3:"信号は内部から来ている。誰かが今も待っている。",
+    enter:"ニンボ・ワークスへ入る", skip:"スキップ", location:"午前2:17 · ハイウェイ41",
+    voiceOn:"音声オン", voiceOff:"音声オフ", subtitles:"字幕",
+    objective:"ヒューズを見つけて電力を復旧する。", restore:"ヒューズを電気盤に取り付ける。",
+    radioObjective:"作業場のラジオから信号を探す。", doorObjective:"封印された扉から信号が来ている。",
+    complete:"扉が開いた。何かが応えた。", endingEyebrow:"通信が遮断された",
+    endingLabel:"第1章 · 終", endingTitle:"向こう側には誰がいる？",
+    endingCopy:"扉が開く。暗闇からラジオがあなたの声を繰り返す。",
+    endingQuote:"「入ってはいけない、リア。私はいまだここにいる。」", endingSmall:"通信は続いている…", restart:"タイトルへ戻る",
+    cutscene:[["ラジオ","リア、聞こえたら……工場には近づかないで。"],["リア","何が起きたのか教えてくれる人はもういない。"],["ラジオ","違うよ。私たちより先に、あなたはここにいた。"],["リア","あなたは誰？"],["正体不明","9年後の今も君のラジオをつけ続けている者だ。"]],
+    hintFuse:"[ E ] ヒューズを取る", hintBreakerOff:"ヒューズが足りない", hintBreakerOn:"[ E ] ヒューズを取り付ける",
+    hintRadioOff:"電力なし", hintRadioOn:"[ E ] ラジオを調整", hintDoorOn:"[ E ] ドアを開ける", hintDoorOff:"ドアは封印されている"
+  }
 };
 const keys = new Set();
 const roomLights = [4.5, 0, -4.5, -9];
@@ -39,11 +169,70 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
-function say(text, duration = 3600) {
+function say(text, duration = 3600, speaker = "RADIO") {
   subtitle.textContent = text;
-  subtitle.classList.add("visible");
+  subtitle.classList.toggle("visible", state.subtitles);
   clearTimeout(state.subtitleTimer);
   state.subtitleTimer = window.setTimeout(() => subtitle.classList.remove("visible"), duration);
+  if (state.voice && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = translations[state.language].locale;
+    const profile = {
+      LIA: { pitch: 1.18, rate: 0.94 },
+      LÍA: { pitch: 1.18, rate: 0.94 },
+      RADIO: { pitch: 0.68, rate: 0.82 },
+      UNKNOWN: { pitch: 0.48, rate: 0.72 },
+      DESCONOCIDO: { pitch: 0.48, rate: 0.72 },
+      INCONNU: { pitch: 0.48, rate: 0.72 },
+      SCONOSCIUTO: { pitch: 0.48, rate: 0.72 },
+      DESCONHECIDO: { pitch: 0.48, rate: 0.72 },
+      UNBEKANNT: { pitch: 0.48, rate: 0.72 },
+      正体不明: { pitch: 0.48, rate: 0.72 }
+    }[speaker] || { pitch: 0.82, rate: 0.88 };
+    const langRoot = translations[state.language].locale.toLowerCase().slice(0, 2);
+    const voices = window.speechSynthesis.getVoices();
+    const languageVoices = voices.filter(v => v.lang.toLowerCase().startsWith(langRoot));
+    const voiceIndex = profile.pitch > 1 ? 0 : profile.pitch < 0.55 ? Math.min(2, languageVoices.length - 1) : Math.min(1, languageVoices.length - 1);
+    utterance.rate = state.language === "ja" ? profile.rate * 0.98 : profile.rate;
+    utterance.pitch = profile.pitch;
+    utterance.volume = 0.82;
+    if (languageVoices.length && voiceIndex >= 0) utterance.voice = languageVoices[voiceIndex];
+    window.speechSynthesis.speak(utterance);
+  }
+}
+
+function setLanguage(code) {
+  if (!translations[code]) code = "es";
+  state.language = code;
+  const t = translations[code];
+  document.documentElement.lang = code;
+  document.querySelector("#language-label").textContent = t.language;
+  document.querySelector("#title-transmission").innerHTML = `<span class="signal-dot"></span> ${t.transmission}`;
+  document.querySelector("#title-copy").textContent = t.titleCopy;
+  document.querySelector("#start-label").textContent = t.start;
+  document.querySelector("#title-footer").innerHTML = `${t.titleFooter} <span>·</span> CAPÍTULO 01`;
+  document.querySelector("#intro-eyebrow").textContent = t.introEyebrow;
+  document.querySelector("#intro-date").textContent = t.introDate;
+  document.querySelector("#intro-line-1").textContent = t.intro1;
+  document.querySelector("#intro-line-2").textContent = t.intro2;
+  document.querySelector("#intro-line-3").textContent = t.intro3;
+  document.querySelector("#enter-label").textContent = t.enter;
+  document.querySelector("#skip-cutscene").textContent = t.skip;
+  document.querySelector("#cutscene-location").textContent = t.location;
+  document.querySelector("#voice-label").textContent = state.voice ? t.voiceOn : t.voiceOff;
+  document.querySelector("#subtitles-label").textContent = t.subtitles;
+  document.querySelector("#objective-text").textContent = state.fuse
+    ? (state.power ? (state.radio ? t.doorObjective : t.radioObjective) : t.restore)
+    : t.objective;
+  document.querySelector("#ending-eyebrow").innerHTML = `<span class="signal-dot"></span> ${t.endingEyebrow}`;
+  document.querySelector("#ending-label").textContent = t.endingLabel;
+  document.querySelector("#ending-title").textContent = t.endingTitle;
+  document.querySelector("#ending-copy").textContent = t.endingCopy;
+  document.querySelector("#ending-quote").textContent = t.endingQuote;
+  document.querySelector("#ending-small").textContent = t.endingSmall;
+  document.querySelector("#restart-label").textContent = t.restart;
+  try { localStorage.setItem("nimbo-language", code); } catch (_) {}
 }
 
 function objective(text) {
@@ -353,11 +542,12 @@ function nearestTarget() {
 function updateHint() {
   const target=nearestTarget();
   state.lookingAt=target?.id||"";
+  const t=translations[state.language];
   const messages={
-    fuse:state.fuse?"FUSIBLE RECOGIDO":"[ E ] RECOGER FUSIBLE",
-    breaker:state.power?"CORRIENTE RESTAURADA":state.fuse?"[ E ] INSTALAR FUSIBLE":"FALTA UN FUSIBLE",
-    radio:state.radio?"SEÑAL SINTONIZADA":state.power?"[ E ] SINTONIZAR RADIO":"SIN CORRIENTE",
-    door:state.radio?"[ E ] ABRIR LA PUERTA":"LA PUERTA ESTÁ SELLADA"
+    fuse:state.fuse?"":t.hintFuse,
+    breaker:state.power?(t.hintBreakerOn): (state.fuse?t.hintBreakerOn:t.hintBreakerOff),
+    radio:state.radio?t.hintRadioOn:(state.power?t.hintRadioOn:t.hintRadioOff),
+    door:state.radio?t.hintDoorOn:t.hintDoorOff
   };
   hint.textContent=messages[state.lookingAt]||"";
 }
@@ -366,31 +556,50 @@ function interact() {
   if(!state.active||state.finished) return;
   updateHint();
   const id=state.lookingAt;
-  if(!id){say("No alcanzas a distinguir nada en la penumbra.",1800);return;}
+  const g={
+    es:["No alcanzas a distinguir nada en la penumbra.","La mesa está vacía.","Un fusible de cerámica. Alguien lo dejó aquí hace muy poco.","El panel necesita un fusible. Busca en la mesa de mantenimiento.","La fábrica despierta. Desde el taller, una radio comienza a respirar.","La radio no tiene corriente.","Entre la estática, la voz vuelve a decir tu nombre.","La señal se fija. Al otro lado de la puerta, alguien golpea tres veces.","La puerta no cede. La señal parece venir de detrás.","Tres golpes desde el otro lado. La puerta comienza a abrirse."],
+    en:["You cannot make out anything in the gloom.","The table is empty.","A ceramic fuse. Someone left it here very recently.","The panel needs a fuse. Search the maintenance table.","The factory wakes up. A radio starts breathing in the workshop.","The radio has no power.","Through the static, the voice says your name again.","The signal is locked. Someone knocks three times behind the door.","The door will not move. The signal seems to come from behind it.","Three knocks from the other side. The door begins to open."],
+    it:["Non distingui nulla nella penombra.","Il tavolo è vuoto.","Un fusibile in ceramica. Qualcuno lo ha lasciato qui di recente.","Il quadro ha bisogno di un fusibile. Cerca sul tavolo.","La fabbrica si sveglia. Una radio respira nel laboratorio.","La radio non ha corrente.","Tra la statica, la voce ripete di nuovo il tuo nome.","Il segnale è stabile. Qualcuno bussa tre volte oltre la porta.","La porta non cede. Il segnale sembra venire da dietro.","Tre colpi dall'altra parte. La porta comincia ad aprirsi."],
+    fr:["Tu ne distingues rien dans la pénombre.","La table est vide.","Un fusible en céramique. Quelqu'un l'a laissé ici récemment.","Le tableau a besoin d'un fusible. Cherche sur la table.","L'usine se réveille. Une radio respire dans l'atelier.","La radio n'a pas de courant.","Dans la statique, la voix prononce encore ton nom.","Le signal est capté. Quelqu'un frappe trois fois derrière la porte.","La porte ne bouge pas. Le signal semble venir de derrière.","Trois coups de l'autre côté. La porte commence à s'ouvrir."],
+    pt:["Você não consegue distinguir nada na penumbra.","A mesa está vazia.","Um fusível de cerâmica. Alguém deixou isso aqui recentemente.","O painel precisa de um fusível. Procure na mesa de manutenção.","A fábrica acorda. Um rádio começa a respirar na oficina.","O rádio não tem energia.","Entre os ruídos, a voz diz seu nome novamente.","O sinal está fixo. Alguém bate três vezes atrás da porta.","A porta não cede. O sinal parece vir de trás dela.","Três batidas do outro lado. A porta começa a se abrir."],
+    de:["Du kannst in der Dunkelheit nichts erkennen.","Der Tisch ist leer.","Eine Keramik-Sicherung. Jemand hat sie kürzlich hiergelassen.","Der Schaltschrank braucht eine Sicherung. Suche am Arbeitstisch.","Die Fabrik erwacht. Ein Funkgerät beginnt in der Werkstatt zu atmen.","Das Funkgerät hat keinen Strom.","Zwischen dem Rauschen sagt die Stimme erneut deinen Namen.","Das Signal steht fest. Jemand klopft dreimal hinter der Tür.","Die Tür bewegt sich nicht. Das Signal scheint von hinten zu kommen.","Drei Schläge von der anderen Seite. Die Tür beginnt sich zu öffnen."],
+    ja:["暗闇では何も識別できない。","机の上は空だ。","セラミック製のヒューズだ。誰かが最近ここに置いた。","操作盤にはヒューズが必要だ。作業机を探して。","工場が目を覚ます。作業場のラジオが息をする。","ラジオに電力がない。","雑音の中で、声が再びあなたの名前を呼ぶ。","信号が固定された。扉の向こうで誰かが三回たたく。","扉は動かない。信号は裏側から来ているようだ。","向こう側から三回のノック。扉が開き始める。"]
+  }[state.language];
+  if(!id){say(g[0],1800,"RADIO");return;}
   if(id==="fuse"){
-    if(state.fuse)return say("La mesa está vacía.",1600);
-    state.fuse=true;objective("Instala el fusible en el panel eléctrico.");
-    say("Un fusible de cerámica. Alguien lo dejó aquí hace muy poco.");return;
+    if(state.fuse)return say(g[1],1600,"RADIO");
+    state.fuse=true;objective(translations[state.language].restore);
+    say(g[2],3600,"RADIO");return;
   }
   if(id==="breaker"){
-    if(!state.fuse)return say("El panel necesita un fusible. Busca en la mesa de mantenimiento.");
-    state.power=true;objective("Busca una señal en la radio del taller.");
-    say("La fábrica despierta. Desde el taller, una radio comienza a respirar.");return;
+    if(!state.fuse)return say(g[3],3600,"RADIO");
+    state.power=true;objective(translations[state.language].radioObjective);
+    say(g[4],3600,"RADIO");return;
   }
   if(id==="radio"){
-    if(!state.power)return say("La radio no tiene corriente.",1700);
-    if(state.radio)return say("Entre la estática, la voz vuelve a decir tu nombre.",2100);
+    if(!state.power)return say(g[5],1700,"RADIO");
+    if(state.radio)return say(g[6],2100,"RADIO");
     state.frequency++;
     signalValue.textContent=String(Math.min(state.frequency,4)).padStart(2,"0");
-    const lines=["…canal cuatro… ¿hay alguien ahí?","…no respondas si escuchas tu propia voz…","…Lía, el protocolo dice que estoy sola…"];
-    if(state.frequency<4)return say(lines[state.frequency-1]||"La estática sube de tono.",2400);
-    state.radio=true;objective("La señal viene de la puerta sellada.");
-    say("La señal se fija. Al otro lado de la puerta, alguien golpea tres veces.");return;
+    const radioLines={
+      es:["…canal cuatro… ¿hay alguien ahí?","…no respondas si escuchas tu propia voz…","…Lía, el protocolo dice que estoy sola…"],
+      en:["…channel four… is anyone there?","…do not answer if you hear your own voice…","…Lia, the protocol says I am alone…"],
+      it:["…canale quattro… c'è qualcuno?","…non rispondere se senti la tua voce…","…Lia, il protocollo dice che sono sola…"],
+      fr:["…canal quatre… quelqu'un est là ?","…ne réponds pas si tu entends ta propre voix…","…Lia, le protocole dit que je suis seule…"],
+      pt:["…canal quatro… tem alguém aí?","…não responda se ouvir sua própria voz…","…Lia, o protocolo diz que estou sozinha…"],
+      de:["…Kanal vier… ist dort jemand?","…antworte nicht, wenn du deine eigene Stimme hörst…","…Lia, das Protokoll sagt, ich sei allein…"],
+      ja:["…チャンネル4…誰かいますか？","…自分の声が聞こえたら返事をしないで…","…リア、プロトコルは私が一人だと言っている…"]
+    };
+    const lines=radioLines[state.language];
+    if(state.frequency<4)return say(lines[state.frequency-1],2400,"RADIO");
+    state.radio=true;objective(translations[state.language].doorObjective);
+    say(g[7],3600,"RADIO");return;
   }
   if(id==="door"){
-    if(!state.radio)return say("La puerta no cede. La señal parece venir de detrás.");
-    state.finished=true;objective("La puerta está abierta. Algo ha respondido.");
-    hint.textContent="";say("Tres golpes desde el otro lado. La puerta comienza a abrirse.",4100);
+    if(!state.radio)return say(g[8],3600,"RADIO");
+    state.finished=true;objective(translations[state.language].complete);
+    hint.textContent="";say(g[9],4100,"UNKNOWN");
+    window.setTimeout(()=>say(translations[state.language].endingQuote,3600,"UNKNOWN"),1800);
     window.setTimeout(()=>{endingScreen.classList.remove("hidden");},5400);
   }
 }
@@ -435,14 +644,67 @@ function render(time) {
 }
 
 function enterIntro(){titleScreen.classList.add("hidden");introScreen.classList.remove("hidden");}
+
 function beginExploration(){
+  document.querySelector("#arrival-cutscene").classList.add("hidden");
   introScreen.classList.add("hidden");hud.classList.remove("hidden");state.active=true;
-  state.startTime=performance.now();say("La entrada se cierra a tu espalda.",3000);
+  state.startTime=performance.now();
+  const t=translations[state.language];
+  const beginnings={
+    es:"La entrada se cierra a tu espalda.", en:"The entrance closes behind you.",
+    it:"L'ingresso si chiude alle tue spalle.", fr:"L'entrée se referme derrière toi.",
+    pt:"A entrada se fecha às suas costas.", de:"Der Eingang schließt sich hinter dir.",
+    ja:"入口が背後で閉まる。"
+  };
+  say(beginnings[state.language]||beginnings.es,3000,"LIA");
+}
+
+function playArrivalCutscene(){
+  introScreen.classList.add("hidden");
+  const cutscene=document.querySelector("#arrival-cutscene");
+  cutscene.classList.remove("hidden");
+  const sequence=translations[state.language].cutscene;
+  let index=0;
+  const speaker=document.querySelector("#cutscene-speaker");
+  const line=document.querySelector("#cutscene-line");
+  const showLine=()=>{
+    if(index>=sequence.length){beginExploration();return;}
+    speaker.textContent=sequence[index][0];
+    line.textContent=sequence[index][1];
+    say(sequence[index][1],3000,sequence[index][0]);
+    index++;
+    state.cutsceneTimer=window.setTimeout(showLine,3400);
+  };
+  showLine();
 }
 document.querySelector("#start-button").addEventListener("click",enterIntro);
-document.querySelector("#enter-button").addEventListener("click",beginExploration);
+document.querySelector("#enter-button").addEventListener("click",playArrivalCutscene);
+document.querySelector("#skip-cutscene").addEventListener("click",()=>{
+  clearTimeout(state.cutsceneTimer);
+  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  beginExploration();
+});
 document.querySelector("#restart-button").addEventListener("click",()=>window.location.reload());
 document.querySelector("#touch-interact").addEventListener("click",interact);
+document.querySelector("#language-select").addEventListener("change",(event)=>setLanguage(event.target.value));
+document.querySelector("#voice-toggle").addEventListener("click",(event)=>{
+  state.voice=!state.voice;
+  event.currentTarget.setAttribute("aria-pressed",String(state.voice));
+  if(!state.voice&&"speechSynthesis" in window)window.speechSynthesis.cancel();
+  const t=translations[state.language];
+  document.querySelector("#voice-label").textContent=state.voice?t.voiceOn:t.voiceOff;
+});
+document.querySelector("#subtitles-toggle").addEventListener("click",(event)=>{
+  state.subtitles=!state.subtitles;
+  event.currentTarget.setAttribute("aria-pressed",String(state.subtitles));
+  if(!state.subtitles)subtitle.classList.remove("visible");
+  else if(subtitle.textContent)subtitle.classList.add("visible");
+});
+
+let savedLanguage="es";
+try{savedLanguage=localStorage.getItem("nimbo-language")||"es";}catch(_){}
+if(translations[savedLanguage])document.querySelector("#language-select").value=savedLanguage;
+setLanguage(savedLanguage);
 
 window.addEventListener("keydown",event=>{
   const key=event.key.toLowerCase();

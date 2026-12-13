@@ -7,7 +7,7 @@
     <meta name="description" content="Nimbo: The Last Signal — una experiencia de terror original en primera persona." />
     <link rel="icon" href="data:," />
     <title>Nimbo: The Last Signal</title>
-    <link rel="stylesheet" href="./styles.css?v=2" />
+    <link rel="stylesheet" href="./styles.css?v=5" />
   </head>
   <body>
     <main id="game">
@@ -15,41 +15,78 @@
 
       <section id="title-screen" class="screen" aria-labelledby="game-title">
         <div class="title-card">
-          <div class="eyebrow"><span class="signal-dot"></span> TRANSMISIÓN RECIBIDA · 02:17 AM</div>
+          <div class="language-picker">
+            <label for="language-select" id="language-label">IDIOMA</label>
+            <select id="language-select" aria-labelledby="language-label">
+              <option value="es">Español</option>
+              <option value="en">English</option>
+              <option value="it">Italiano</option>
+              <option value="fr">Français</option>
+              <option value="pt">Português</option>
+              <option value="de">Deutsch</option>
+              <option value="ja">日本語</option>
+            </select>
+          </div>
+          <div class="eyebrow" id="title-transmission"><span class="signal-dot"></span> TRANSMISIÓN RECIBIDA · 02:17 AM</div>
           <h1 id="game-title">NIMBO</h1>
           <p class="subtitle">THE LAST SIGNAL</p>
           <div class="title-rule"></div>
-          <p class="title-copy">Algunas voces tardan años en encontrar el camino de vuelta.</p>
-          <button id="start-button" class="primary-button">INICIAR TRANSMISIÓN <span aria-hidden="true">→</span></button>
-          <p class="title-footer">UNA HISTORIA DE NIMBO WORKS <span>·</span> CAPÍTULO 01</p>
+          <p class="title-copy" id="title-copy">Algunas voces tardan años en encontrar el camino de vuelta.</p>
+          <button id="start-button" class="primary-button"><span id="start-label">INICIAR TRANSMISIÓN</span> <span aria-hidden="true">→</span></button>
+          <p class="title-footer" id="title-footer">UNA HISTORIA DE NIMBO WORKS <span>·</span> CAPÍTULO 01</p>
         </div>
         <div class="version-mark">PROTOTIPO INTERACTIVO</div>
       </section>
 
       <section id="intro-screen" class="screen hidden" aria-live="polite">
         <div class="intro-card">
-          <div class="eyebrow">REGISTRO DE ENTRADA · ARCHIVO 01</div>
-          <p class="intro-date">18 DE OCTUBRE · 02:17 AM</p>
-          <p class="intro-line">La vieja fábrica llevaba nueve años sin electricidad.</p>
-          <p class="intro-line">Anoche, la radio de emergencias pronunció tu nombre.</p>
-          <p class="intro-line">La señal viene del interior. Y alguien sigue esperando.</p>
-          <button id="enter-button" class="primary-button">ENTRAR EN NIMBO WORKS <span aria-hidden="true">→</span></button>
+          <div class="eyebrow" id="intro-eyebrow">REGISTRO DE ENTRADA · ARCHIVO 01</div>
+          <p class="intro-date" id="intro-date">18 DE OCTUBRE · 02:17 AM</p>
+          <p class="intro-line" id="intro-line-1">La vieja fábrica llevaba nueve años sin electricidad.</p>
+          <p class="intro-line" id="intro-line-2">Anoche, la radio de emergencias pronunció tu nombre.</p>
+          <p class="intro-line" id="intro-line-3">La señal viene del interior. Y alguien sigue esperando.</p>
+          <button id="enter-button" class="primary-button"><span id="enter-label">ENTRAR EN NIMBO WORKS</span> <span aria-hidden="true">→</span></button>
         </div>
+      </section>
+
+      <section id="arrival-cutscene" class="cutscene hidden" aria-live="polite">
+        <div class="cutscene-vignette"></div>
+        <div class="rain-layer"></div>
+        <div class="road-glow"></div>
+        <div class="car">
+          <div class="car-window">
+            <div class="lia-silhouette"><span class="lia-hair"></span><span class="lia-face"></span></div>
+          </div>
+        </div>
+        <div class="factory-silhouette">
+          <div class="chimney chimney-a"></div><div class="chimney chimney-b"></div>
+          <div class="factory-sign">NIMBO WORKS</div>
+        </div>
+        <div class="cutscene-location" id="cutscene-location">02:17 AM · AUTOPISTA 41</div>
+        <div class="cutscene-dialogue">
+          <span class="speaker" id="cutscene-speaker">RADIO</span>
+          <p id="cutscene-line">Lía, si puedes escuchar esto... no te acerques a la fábrica.</p>
+        </div>
+        <button id="skip-cutscene" class="skip-button">OMITIR</button>
       </section>
 
       <section id="ending-screen" class="screen hidden" aria-live="polite">
         <div class="ending-card">
-          <div class="eyebrow"><span class="signal-dot"></span> TRANSMISIÓN INTERRUMPIDA</div>
-          <p class="ending-label">CAPÍTULO 01 · FIN</p>
-          <h2>¿Quién está al otro lado?</h2>
-          <p>La puerta se abre. Desde la oscuridad, la radio repite tu voz:</p>
-          <blockquote>«No entres, Lía. Todavía estoy aquí».</blockquote>
-          <p class="ending-small">La transmisión continúa…</p>
-          <button id="restart-button" class="text-button">VOLVER AL INICIO <span aria-hidden="true">↗</span></button>
+          <div class="eyebrow" id="ending-eyebrow"><span class="signal-dot"></span> TRANSMISIÓN INTERRUMPIDA</div>
+          <p class="ending-label" id="ending-label">CAPÍTULO 01 · FIN</p>
+          <h2 id="ending-title">¿Quién está al otro lado?</h2>
+          <p id="ending-copy">La puerta se abre. Desde la oscuridad, la radio repite tu voz:</p>
+          <blockquote id="ending-quote">«No entres, Lía. Todavía estoy aquí».</blockquote>
+          <p class="ending-small" id="ending-small">La transmisión continúa…</p>
+          <button id="restart-button" class="text-button"><span id="restart-label">VOLVER AL INICIO</span> <span aria-hidden="true">↗</span></button>
         </div>
       </section>
 
       <div id="hud" class="hud hidden">
+        <div class="settings-strip">
+          <button id="voice-toggle" class="setting-toggle" type="button" aria-pressed="true"><span class="setting-icon">◉</span><span id="voice-label">VOZ ACTIVADA</span></button>
+          <button id="subtitles-toggle" class="setting-toggle" type="button" aria-pressed="true"><span class="setting-icon">CC</span><span id="subtitles-label">SUBTÍTULOS</span></button>
+        </div>
         <div class="hud-top">
           <div class="chapter-tag"><span class="chapter-index">01</span><span>NIMBO WORKS</span></div>
           <div id="objective" class="objective"><span class="objective-mark">◈</span><span id="objective-text">Encuentra un fusible para reactivar la corriente.</span></div>
@@ -70,6 +107,6 @@
         </div>
       </div>
     </main>
-    <script type="module" src="./game.js?v=2"></script>
+    <script type="module" src="./game.js?v=5"></script>
   </body>
 </html>
