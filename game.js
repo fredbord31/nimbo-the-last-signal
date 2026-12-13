@@ -156,6 +156,14 @@ function floorPlan() {
     line([project(-3.5, .012, z), project(3.5, .012, z)], "rgba(10,12,12,.34)", 1);
   }
   for (const side of [-3.48, 3.48]) {
+    for (let z = 8.5; z > -12.5; z -= 4.25) {
+      const cableA = project(side - (side > 0 ? -.03 : .03), 3.62, z);
+      const cableB = project(side - (side > 0 ? -.03 : .03), 3.62, z - 3.1);
+      line([cableA, cableB], "rgba(8, 12, 16, .95)", 5);
+    }
+    const stripNear = project(side, 2.48, 7);
+    const stripFar = project(side, 2.48, -12);
+    line([stripNear, stripFar], side > 0 ? "rgba(86, 145, 183, .26)" : "rgba(162, 91, 152, .28)", 3);
     for (let z = Math.floor(player.z / 3.2) * 3.2 - 3.2; z > far; z -= 3.2) {
       if (z > player.z + .2) continue;
       line([project(side, .45, z),project(side,4.6,z)], "rgba(5,9,12,.45)", 1);
@@ -256,6 +264,11 @@ function drawDoor() {
   polygon([left,right,topRight,topLeft],"#52615b","#7c8174",2);
   const windowPoints=[project(panelX-.2,2.8,z-.03),project(panelX+.2,2.8,z-.03),project(panelX+.2,3.5,z-.03),project(panelX-.2,3.5,z-.03)];
   polygon(windowPoints,state.radio?"rgba(199,109,66,.85)":"#242a28");
+  for (const side of [-1, 1]) {
+    const stripTop = project(side * 1.48, 4.18, z - .02);
+    const stripBottom = project(side * 1.48, .18, z - .02);
+    line([stripTop, stripBottom], side > 0 ? "rgba(84, 164, 210, .62)" : "rgba(201, 82, 139, .58)", 2);
+  }
   const handle=project(panelX+.8,1.55,z-.05);
   ctx.fillStyle="#b38a58";ctx.fillRect(handle.x-2,handle.y-10,4,20);
   drawSign("NIMBO WORKS",0,3.95,-12.29,2.4);
@@ -300,6 +313,23 @@ function drawAtmosphere(time) {
   vignette.addColorStop(.3,"rgba(0,0,0,0)");
   vignette.addColorStop(1,"rgba(0,0,0,.62)");
   ctx.fillStyle=vignette;ctx.fillRect(0,0,viewWidth,viewHeight);
+  const chromaticPulse = .035 + Math.max(0, Math.sin(time * .0013)) * .038;
+  const blueGlow = ctx.createLinearGradient(viewWidth * .7, 0, viewWidth, viewHeight);
+  blueGlow.addColorStop(0, "rgba(45, 94, 142, 0)");
+  blueGlow.addColorStop(.72, `rgba(55, 112, 164, ${chromaticPulse})`);
+  blueGlow.addColorStop(1, "rgba(25, 53, 86, 0)");
+  ctx.fillStyle = blueGlow;
+  ctx.fillRect(viewWidth * .55, 0, viewWidth * .45, viewHeight);
+  const violetGlow = ctx.createLinearGradient(0, 0, viewWidth * .32, viewHeight);
+  violetGlow.addColorStop(0, `rgba(151, 57, 124, ${chromaticPulse * .85})`);
+  violetGlow.addColorStop(.7, "rgba(90, 38, 93, 0)");
+  ctx.fillStyle = violetGlow;
+  ctx.fillRect(0, 0, viewWidth * .4, viewHeight);
+  if (state.radio) {
+    const redBand = viewHeight * (.18 + ((time * .00008) % .6));
+    ctx.fillStyle = "rgba(255, 78, 92, .018)";
+    ctx.fillRect(0, redBand, viewWidth, viewHeight * .055);
+  }
   if(Math.sin(time*.002)<-.997){
     ctx.fillStyle="rgba(213,190,152,.06)";ctx.fillRect(0,0,viewWidth,viewHeight);
   }
